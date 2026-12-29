@@ -1,8 +1,8 @@
 // The table used for both Fixed Costs and Spending.
 // list is 'fixed' or 'spend'. Only 'fixed' has the Paid checkbox.
 import { useEffect, useRef, useState } from 'react';
-import { MONTHS, money, number, readNumber } from '../format.js';
-import { addRow, deleteRow, lastMonthToChange, round, setForward, sum } from '../calculations.js';
+import { MONTHS, money, number, readNumber } from './format.js';
+import { addRow, deleteRow, lastMonthToChange, round, setForward, sum } from './calculations.js';
 import MoneyInput from './MoneyInput.jsx';
 import Popup from './Popup.jsx';
 

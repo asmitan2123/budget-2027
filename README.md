@@ -28,17 +28,17 @@ You can edit a file right on GitHub: open it, click the pencil, then **Commit ch
 
 | I want to change... | Open this file |
 |---|---|
-| Page colours, fonts, spacing | `src/styles.css` (colours are at the top) |
-| Chart colours, starting categories, currency | `src/config.js` |
-| The month page | `src/components/MonthPage.jsx` |
-| Fixed Costs and Spending tables | `src/components/BudgetTable.jsx` |
-| Savings goals | `src/components/SavingsGoals.jsx` |
-| Charts | `src/components/Charts.jsx` |
-| 2027 at a Glance | `src/components/YearPage.jsx` |
-| The month picker | `src/components/MonthPicker.jsx` |
-| Any calculation | `src/calculations.js` |
+| Page colours, fonts, spacing | `styles.css` (colours are at the top) |
+| Chart colours, starting categories, currency | `config.js` |
+| The month page | `MonthPage.jsx` |
+| Fixed Costs and Spending tables | `BudgetTable.jsx` |
+| Savings goals | `SavingsGoals.jsx` |
+| Charts | `Charts.jsx` |
+| 2027 at a Glance | `YearPage.jsx` |
+| The month picker | `MonthPicker.jsx` |
+| Any calculation | `calculations.js` |
 
-`src/App.jsx` holds the data and switches between pages. `src/storage.js` saves it.
+`App.jsx` holds the data and switches between pages. `storage.js` saves it.
 To check the maths after changing it, run `npm test`.
 
 ## Where your numbers live

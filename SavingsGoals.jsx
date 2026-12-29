@@ -1,7 +1,7 @@
 // The Savings Goals section, plus its two popups (add a goal, bought a goal).
 import { useState } from 'react';
-import { MONTHS, monthName, money, number, readNumber } from '../format.js';
-import { LAST_BUY_BY, addGoal, deleteGoal } from '../calculations.js';
+import { MONTHS, monthName, money, number, readNumber } from './format.js';
+import { LAST_BUY_BY, addGoal, deleteGoal } from './calculations.js';
 import MoneyInput from './MoneyInput.jsx';
 import Popup from './Popup.jsx';
 

@@ -1,7 +1,7 @@
 // Checks the maths. Run with: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as C from '../src/calculations.js';
+import * as C from './calculations.js';
 
 test('savings rule: 3,000 over 3 months, then only 400 saved', () => {
   const s = C.createEmptyData();

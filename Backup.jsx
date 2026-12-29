@@ -1,7 +1,7 @@
 // The Backup popup: export, import, or clear everything.
 import { useState } from 'react';
-import { checkData, createEmptyData } from '../calculations.js';
-import { downloadBackup } from '../storage.js';
+import { checkData, createEmptyData } from './calculations.js';
+import { downloadBackup } from './storage.js';
 import Popup from './Popup.jsx';
 
 export default function Backup({ data, update, onClose }) {

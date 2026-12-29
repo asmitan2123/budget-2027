@@ -1,7 +1,7 @@
 // The charts. They are plain HTML boxes sized with percentages.
-import { CATEGORY_COLORS, COLORS, EXTRA_CATEGORY_COLOR } from '../config.js';
-import { MONTHS, number } from '../format.js';
-import { sum } from '../calculations.js';
+import { CATEGORY_COLORS, COLORS, EXTRA_CATEGORY_COLOR } from './config.js';
+import { MONTHS, number } from './format.js';
+import { sum } from './calculations.js';
 
 // Gives each spending category its own colour.
 export function categorySlices(categories) {

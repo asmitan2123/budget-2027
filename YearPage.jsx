@@ -1,7 +1,7 @@
 // PAGE 2: the whole year.
-import { YEAR } from '../config.js';
-import { MONTHS, money, number } from '../format.js';
-import { sum } from '../calculations.js';
+import { YEAR } from './config.js';
+import { MONTHS, money, number } from './format.js';
+import { sum } from './calculations.js';
 import { PieChart, YearBars, categorySlices } from './Charts.jsx';
 
 const COLUMNS = [['Income', 'income'], ['Fixed costs', 'fixed'], ['Spending', 'spending'], ['Savings', 'saved'], ['Goals bought', 'paid'], ['Left to Spend', 'left'], ['Bank balance', 'bank']];

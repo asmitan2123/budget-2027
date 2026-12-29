@@ -1,8 +1,8 @@
 // PAGE 1: one month.
 import { useRef } from 'react';
-import { MONTHS, monthName, money, number } from '../format.js';
-import { COLORS } from '../config.js';
-import { lastMonthToChange, setForward } from '../calculations.js';
+import { MONTHS, monthName, money, number } from './format.js';
+import { COLORS } from './config.js';
+import { lastMonthToChange, setForward } from './calculations.js';
 import MoneyInput from './MoneyInput.jsx';
 import BudgetTable from './BudgetTable.jsx';
 import SavingsGoals from './SavingsGoals.jsx';

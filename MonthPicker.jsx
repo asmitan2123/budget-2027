@@ -1,6 +1,6 @@
 // The "Pick a month" popup with 12 hexagons.
-import { YEAR } from '../config.js';
-import { MONTHS } from '../format.js';
+import { YEAR } from './config.js';
+import { MONTHS } from './format.js';
 import Popup from './Popup.jsx';
 
 export default function MonthPicker({ month, onPick, onClose }) {

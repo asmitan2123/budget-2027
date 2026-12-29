@@ -1,7 +1,7 @@
 // A box for typing an amount. It updates the totals on every key press,
 // and tidies the number (1200 becomes 1,200) when you leave the box.
 import { useState } from 'react';
-import { number, readNumber } from '../format.js';
+import { number, readNumber } from './format.js';
 
 export default function MoneyInput({ value, onChange, onFocus, label, allowNegative }) {
   const [typing, setTyping] = useState(null); // the exact text while you type, else null

@@ -1,4 +1,4 @@
-// Vite turns the React code in /src into a normal website in /dist.
+// Vite turns these files into a normal website in /dist.
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 

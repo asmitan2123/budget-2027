@@ -3,10 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { YEAR } from './config.js';
 import { calculateYear } from './calculations.js';
 import { loadData, saveData } from './storage.js';
-import MonthPage from './components/MonthPage.jsx';
-import YearPage from './components/YearPage.jsx';
-import MonthPicker from './components/MonthPicker.jsx';
-import Backup from './components/Backup.jsx';
+import MonthPage from './MonthPage.jsx';
+import YearPage from './YearPage.jsx';
+import MonthPicker from './MonthPicker.jsx';
+import Backup from './Backup.jsx';
 
 // The month to open on: today's month, or January if it is not 2027 yet.
 function getStartMonth() {
