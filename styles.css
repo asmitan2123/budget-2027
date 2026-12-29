@@ -11,8 +11,8 @@
   --line: #ebe5d3;           /* thin borders */
   --red: #c0463a;            /* overspending */
 
-  --font-title: 'Playfair Display Variable', Georgia, serif;
-  --font-text: 'Open Sans Variable', Arial, sans-serif;
+  --font-title: 'Open Sans Variable', Arial, sans-serif;  /* headings */
+  --font-text: 'Open Sans Variable', Arial, sans-serif;   /* everything else */
 }
 
 /* ------------------------------------------------------------------
@@ -29,9 +29,9 @@ body {
 }
 
 h1, h2, h3, p { margin: 0; }
-h1, h2 { font-family: var(--font-title); font-weight: 500; line-height: 1.2; }
-h1 { font-size: 44px; }
-h2 { font-size: 26px; }
+h1, h2 { font-family: var(--font-title); font-weight: 600; line-height: 1.2; }
+h1 { font-size: 36px; }
+h2 { font-size: 22px; }
 h3 { font-size: 15px; font-weight: 400; color: var(--text-light); }
 
 button, input, select { font: inherit; color: inherit; border-radius: 0; }
@@ -56,7 +56,7 @@ section { margin-top: 72px; }
   padding: 12px 24px;
   border-bottom: 1px solid var(--line);
 }
-.logo { font-family: var(--font-title); font-weight: 500; font-size: 22px; min-height: 44px; }
+.logo { font-family: var(--font-title); font-weight: 600; font-size: 22px; min-height: 44px; }
 nav { display: flex; gap: 28px; }
 nav button { min-height: 44px; border-bottom: 2px solid transparent; }
 nav button:hover, nav button[aria-current] { border-color: var(--yellow-strong); }
@@ -82,7 +82,10 @@ nav button:hover, nav button[aria-current] { border-color: var(--yellow-strong);
 .button:focus-within { outline: 2px solid #a8842a; outline-offset: 2px; }
 
 .link { text-decoration: underline; text-underline-offset: 4px; min-height: 44px; }
-.delete { width: 44px; height: 44px; font-size: 22px; color: var(--text-light); }
+/* The × is drawn with two lines, so it is exactly centred in every browser */
+.delete { position: relative; flex: none; width: 44px; height: 44px; font-size: 0; color: var(--text-light); }
+.delete::before, .delete::after { content: ''; position: absolute; left: 15px; top: 21px; width: 14px; height: 2px; background: currentColor; transform: rotate(45deg); }
+.delete::after { transform: rotate(-45deg); }
 .delete:hover { color: var(--red); }
 
 .input {
@@ -148,7 +151,7 @@ input[type='checkbox'] { width: 22px; height: 22px; margin: 0; accent-color: var
 /* Savings goals */
 .goal { margin-top: 20px; padding: 16px 24px 20px; border: 1px solid var(--line); }
 .goal.overdue { border-color: var(--red); }
-.goal .name { font: 500 20px var(--font-title); }
+.goal .name { font: 600 20px var(--font-title); }
 .goal .fields { margin-top: 8px; }
 .progress { height: 10px; margin: 20px 0 14px; background: var(--yellow-pale); }
 .progress div { height: 100%; background: var(--yellow-strong); }
@@ -208,7 +211,7 @@ form { display: grid; gap: 18px; }
 .hexagons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
 .hexagons button {
   aspect-ratio: 0.88;
-  font: 500 18px var(--font-title);
+  font: 600 18px var(--font-title);
   background: var(--yellow);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
@@ -221,8 +224,8 @@ form { display: grid; gap: 18px; }
    PHONES (and other narrow screens)
 ------------------------------------------------------------------ */
 @media (max-width: 760px) {
-  h1 { font-size: 34px; }
-  h2 { font-size: 24px; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; }
   main { padding: 32px 18px 100px; }
   section { margin-top: 56px; }
 
@@ -240,20 +243,37 @@ form { display: grid; gap: 18px; }
   .goal { padding: 12px 16px 16px; }
   .pie-row { justify-content: center; }
 
-  /* Each table row becomes two lines: name on top, numbers below */
+  /* Each table row becomes two lines:
+       line 1: name, paid checkbox, delete
+       line 2: budget, actual, left                                    */
   .row.head { display: none; }
-  .row, .table.fixed .row { position: relative; grid-template-columns: 1fr 1.25fr 0.8fr; gap: 4px 12px; padding: 12px 0 16px; }
-  .row > :first-child { grid-column: 1 / -1; }
-  .row > .input.name { width: calc(100% - 90px); }
-  .row > .delete { position: absolute; right: -8px; top: 12px; }
-  .row > input[type='checkbox'] { position: absolute; right: 44px; top: 23px; }
-  .row .cell { display: block; }
-  .row .cell::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 400; color: var(--text-light); }
-  .row .actual { display: grid; grid-template-columns: 1fr auto; }
-  .row .actual::before { grid-column: 1 / -1; }
-  .row > .cell > strong { display: block; line-height: 44px; }
-  .row.total span.cell { padding-right: 0 !important; }
-  .row.total .cell > strong { line-height: inherit; }
+  .row, .table.fixed .row {
+    --box: clamp(84px, 25vw, 100px); /* width of the Budget and Actual boxes */
+    grid-template-columns: var(--box) var(--box) 1fr 28px 32px;
+    gap: 2px 12px;
+    padding: 8px 0 14px;
+  }
+  .table:not(.fixed) .row { grid-template-columns: var(--box) calc(var(--box) + 34px) 1fr 0 32px; }
+  .row > :first-child { grid-column: 1 / 4; }
+  .row > input[type='checkbox'] { grid-column: 4; grid-row: 1; }
+  .row > .delete { grid-column: 5; grid-row: 1; width: 32px; }
+  .row > .delete::before, .row > .delete::after { left: auto; right: 2px; }
+  .row > .cell { grid-row: 2; align-self: start; }
+  .row > .cell:nth-child(2) { grid-column: 1; }
+  .row > .cell:nth-child(3) { grid-column: 2; }
+  .row > .cell:nth-child(4) { grid-column: 3 / -1; }
+
+  .row .cell::before { content: attr(data-label); display: block; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--text-light); }
+  .row .cell .input { height: 38px; padding: 0 5px; }
+  .row .cell strong { display: block; line-height: 38px; white-space: nowrap; }
+  .row .actual { display: grid; grid-template-columns: var(--box) 1fr; }
+  .row .actual::before { grid-column: 1; }
+  .row .actual .input { grid-area: 2 / 1; }
+  .row .actual .plus { grid-area: 2 / 2; width: 34px; height: 38px; }
+  .row.total .cell { line-height: 38px; padding-right: 0 !important; }
+  .row.total span.cell { padding-right: 5px !important; }
+  .table:not(.fixed) .row.total .actual { padding-right: 39px !important; }
+  .row.total .actual { display: block; }
 
   .year-bars { min-width: 0; gap: 0; }
   .year-bars button { font-size: 13px; letter-spacing: -0.02em; }
