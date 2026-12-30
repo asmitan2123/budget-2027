@@ -8,7 +8,7 @@ import BudgetTable from './BudgetTable.jsx';
 import SavingsGoals from './SavingsGoals.jsx';
 import { PieChart, BudgetBars, categorySlices } from './Charts.jsx';
 
-export default function MonthPage({ data, month, totals, update, goTo }) {
+export default function MonthPage({ data, month, totals, update, goTo, onAddPurchase }) {
   const { income, spend } = data.months[month];
   const incomeEnd = useRef(month); // the last month an edit to Expected income reaches
 
@@ -36,6 +36,7 @@ export default function MonthPage({ data, month, totals, update, goTo }) {
         <SummaryCard title="Spent" value={totals.spent} />
         <SummaryCard title="Saved" value={totals.saved} />
       </section>
+      <button className="button main add-purchase" onClick={onAddPurchase}>Add purchase</button>
 
       {totals.planTooHigh && (
         <p className="warning" role="alert">

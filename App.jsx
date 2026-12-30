@@ -7,6 +7,7 @@ import MonthPage from './MonthPage.jsx';
 import YearPage from './YearPage.jsx';
 import MonthPicker from './MonthPicker.jsx';
 import Backup from './Backup.jsx';
+import AddPurchase from './AddPurchase.jsx';
 
 // The month to open on: today's month, or January if it is not 2027 yet.
 function getStartMonth() {
@@ -20,7 +21,9 @@ export default function App() {
   const [data, setData] = useState(loadData);        // everything you typed
   const [page, setPage] = useState('month');         // 'month' or 'year'
   const [month, setMonth] = useState(getStartMonth); // 0 = January
-  const [popup, setPopup] = useState(null);          // 'months', 'backup' or null
+  const [popup, setPopup] = useState('purchase');    // 'purchase', 'months', 'backup' or null
+  const [purchaseMonth, setPurchaseMonth] = useState(getStartMonth); // where a purchase is added
+  const [offlineReady, setOfflineReady] = useState(false);
   const [undo, setUndo] = useState(null);            // { message, oldData }
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -36,6 +39,21 @@ export default function App() {
     const timer = setTimeout(() => setUndo(null), 8000);
     return () => clearTimeout(timer);
   }, [undo]);
+
+  // Ask for a purchase again when you come back to the app after 5 minutes or more.
+  useEffect(() => {
+    let leftAt = Date.now();
+    const onChange = () => {
+      if (document.hidden) { leftAt = Date.now(); return; }
+      const wasAway = Date.now() - leftAt > 5 * 60 * 1000;
+      if (wasAway && !document.querySelector('dialog[open]')) askForPurchase(getStartMonth());
+    };
+    document.addEventListener('visibilitychange', onChange);
+    return () => document.removeEventListener('visibilitychange', onChange);
+  }, []);
+
+  // Find out when the app has been saved on this device for offline use.
+  useEffect(() => { navigator.serviceWorker?.ready.then(() => setOfflineReady(true)).catch(() => {}); }, []);
 
   // Make the phone's Back button move between pages.
   useEffect(() => {
@@ -58,6 +76,11 @@ export default function App() {
     edit(copy);
     setData(copy);
     setUndo(message ? { message, oldData: data } : null);
+  }
+
+  function askForPurchase(forMonth) {
+    setPurchaseMonth(forMonth);
+    setPopup('purchase');
   }
 
   function goTo(newPage, newMonth = month) {
@@ -83,10 +106,13 @@ export default function App() {
         {saveFailed && <p className="warning" role="alert">This browser is not saving your numbers. Try a normal window instead of a private one.</p>}
 
         {page === 'month'
-          ? <MonthPage key={month} data={data} month={month} totals={year[month]} update={update} goTo={goTo} />
+          ? <MonthPage key={month} data={data} month={month} totals={year[month]} update={update} goTo={goTo} onAddPurchase={() => askForPurchase(month)} />
           : <YearPage data={data} year={year} goTo={goTo} />}
+
+        {offlineReady && <p className="note offline">Saved on this device. Works without internet.</p>}
       </main>
 
+      {popup === 'purchase' && <AddPurchase data={data} month={purchaseMonth} update={update} onClose={() => setPopup(null)} />}
       {popup === 'months' && <MonthPicker month={month} onPick={(m) => goTo('month', m)} onClose={() => setPopup(null)} />}
       {popup === 'backup' && <Backup data={data} update={update} onClose={() => setPopup(null)} />}
 

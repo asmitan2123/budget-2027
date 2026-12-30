@@ -9,10 +9,10 @@ export default function Backup({ data, update, onClose }) {
   // Import and clear both ask first: { question, newData, done }
   const [ask, setAsk] = useState(null);
 
-  function exportFile() {
+  async function exportFile() {
     const day = new Date().toLocaleDateString('en-CA'); // looks like 2027-01-31
     const copy = { ...data, lastBackup: day };
-    downloadBackup(copy, day);
+    if (!(await downloadBackup(copy, day))) return;
     update((d) => { d.lastBackup = day; });
     setMessage('Backup exported. Keep the file somewhere safe, like Google Drive.');
   }

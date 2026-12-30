@@ -25,12 +25,25 @@ export function saveData(data) {
   }
 }
 
-// Downloads everything as one file.
-export function downloadBackup(data, day) {
-  const file = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+// Saves everything as one file. Returns false if you cancelled.
+export async function downloadBackup(data, day) {
+  const name = `budget-2027-backup-${day}.json`;
+  const file = new File([JSON.stringify(data, null, 2)], name, { type: 'application/json' });
+
+  // An iPhone Home Screen app cannot always download, so open the Share menu (Save to Files).
+  if (navigator.standalone && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return true;
+    } catch (error) {
+      if (error.name === 'AbortError') return false; // you closed the Share menu
+    }
+  }
+
   const link = document.createElement('a');
   link.href = URL.createObjectURL(file);
-  link.download = `budget-2027-backup-${day}.json`;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  return true;
 }

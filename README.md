@@ -35,11 +35,18 @@ You can edit a file right on GitHub: open it, click the pencil, then **Commit ch
 | Savings goals | `SavingsGoals.jsx` |
 | Charts | `Charts.jsx` |
 | 2027 at a Glance | `YearPage.jsx` |
+| The purchase popup | `AddPurchase.jsx` |
 | The month picker | `MonthPicker.jsx` |
 | Any calculation | `calculations.js` |
 
 `App.jsx` holds the data and switches between pages. `storage.js` saves it.
 To check the maths after changing it, run `npm test`.
+
+## Using it without internet
+
+Open the site once with internet. When the bottom of the page says "Works without internet", it is ready. After that it opens offline, and what you type is saved as usual.
+
+`offline-worker.js` does this, and `offline-plugin.js` adds it when the site is built. When you change the site, phones with internet pick up the new version the next time they open it.
 
 ## Where your numbers live
 
