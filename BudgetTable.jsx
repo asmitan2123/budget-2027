@@ -37,6 +37,10 @@ export default function BudgetTable({ title, list, addLabel, data, month, update
     setNewRowId(id);
   }
 
+  if (isFixed && rows.length === 0) {
+    return <button className="link add-fixed-cost" onClick={addNewRow}>{addLabel}</button>;
+  }
+
   return (
     <section>
       <div className="title-row">
@@ -66,7 +70,12 @@ export default function BudgetTable({ title, list, addLabel, data, month, update
                 {!isFixed && <button className="plus" onClick={() => setAddingTo(row)} aria-label={`Add an amount to ${name}`} title="Add an amount">+</button>}
               </div>
               <div className="cell" data-label="Left"><Left budget={row.budget} actual={row.actual} /></div>
-              {isFixed && <input type="checkbox" checked={row.paid} onChange={(e) => togglePaid(row, e.target.checked)} aria-label={`${name} is paid`} />}
+              {isFixed && (
+                <label className="paid-toggle">
+                  <input type="checkbox" checked={row.paid} onChange={(e) => togglePaid(row, e.target.checked)} aria-label={`${name} is paid`} />
+                  <span>Paid</span>
+                </label>
+              )}
               <button
                 className="delete" aria-label={`Delete ${name}`} title={`Delete from ${MONTHS[month]} on`}
                 onClick={() => update((d) => deleteRow(d, month, list, row.id), `Deleted ${name} from ${MONTHS[month]} on.`)}

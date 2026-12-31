@@ -121,6 +121,7 @@ input[type='checkbox'] { width: 22px; height: 22px; margin: 0; accent-color: var
 .offline { margin-top: 64px; }
 
 .warning { margin-top: 24px; padding: 14px 20px; color: var(--red); background: #fdf1ef; }
+.add-fixed-cost { margin-top: 16px; }
 
 /* A row of labelled boxes: Money in, and each goal */
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin: 20px 0 12px; align-items: end; }
@@ -146,6 +147,8 @@ input[type='checkbox'] { width: 22px; height: 22px; margin: 0; accent-color: var
 .row.total span.cell { padding-right: 12px; }
 .row .cell strong { font-weight: 600; }
 .row input[type='checkbox'] { justify-self: center; }
+.paid-toggle { display: flex; align-items: center; justify-content: center; }
+.paid-toggle span { display: none; }
 .actual { display: flex; justify-content: flex-end; }
 .table:not(.fixed) .row.head > :nth-child(3), .table:not(.fixed) .row.total .actual { padding-right: 48px; }
 .plus { flex: none; width: 36px; height: 44px; font-size: 20px; color: var(--text-light); }
@@ -209,6 +212,34 @@ dialog::backdrop { background: rgb(253 238 174 / 55%); }
 .popup > .link { justify-self: start; }
 form { display: grid; gap: 18px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.purchase-balance { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: var(--yellow-pale); }
+.purchase-balance strong { font-size: 20px; }
+.balance-flash {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: rgb(255 251 232 / 92%);
+  pointer-events: none;
+  animation: balance-flash 4s ease both;
+}
+.balance-flash span { font-size: 18px; color: var(--text-light); }
+.balance-flash strong {
+  font-size: clamp(36px, 9vw, 56px);
+  animation: balance-amount 4s cubic-bezier(.2, .75, .3, 1) both;
+}
+@keyframes balance-flash {
+  0%, 100% { opacity: 0; }
+  10%, 82% { opacity: 1; }
+}
+@keyframes balance-amount {
+  0% { opacity: 0; transform: translateY(14px) scale(.82); }
+  18%, 72% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(1.05); }
+}
 
 /* The "Pick a month" hexagons */
 .hexagons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
@@ -247,37 +278,68 @@ form { display: grid; gap: 18px; }
   .goal { padding: 12px 16px 16px; }
   .pie-row { justify-content: center; }
 
-  /* Each table row becomes two lines:
-       line 1: name, paid checkbox, delete
-       line 2: budget, actual, left                                    */
   .row.head { display: none; }
-  .row, .table.fixed .row {
-    --box: clamp(84px, 25vw, 100px); /* width of the Budget and Actual boxes */
-    grid-template-columns: var(--box) var(--box) 1fr 28px 32px;
-    gap: 2px 12px;
-    padding: 8px 0 14px;
+  .row:not(.head):not(.total) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 10px;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
   }
-  .table:not(.fixed) .row { grid-template-columns: var(--box) calc(var(--box) + 34px) 1fr 0 32px; }
-  .row > :first-child { grid-column: 1 / 4; }
-  .row > input[type='checkbox'] { grid-column: 4; grid-row: 1; }
-  .row > .delete { grid-column: 5; grid-row: 1; width: 32px; }
+  .table.fixed .row:not(.head):not(.total) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px 32px; }
+  .row:not(.head):not(.total) > :first-child { grid-column: 1 / 3; grid-row: 1; }
+  .row:not(.head):not(.total) > .delete { grid-column: -2; grid-row: 1; width: 32px; }
   .row > .delete::before, .row > .delete::after { left: auto; right: 2px; }
-  .row > .cell { grid-row: 2; align-self: start; }
+  .row:not(.head):not(.total) > .cell { grid-row: 2; align-self: start; }
   .row > .cell:nth-child(2) { grid-column: 1; }
   .row > .cell:nth-child(3) { grid-column: 2; }
-  .row > .cell:nth-child(4) { grid-column: 3 / -1; }
+  .row:not(.head):not(.total) > .cell:nth-child(4) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    background: var(--yellow-pale);
+  }
+  .table.fixed .paid-toggle {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-light);
+  }
+  .table.fixed .paid-toggle span { display: inline; }
 
   .row .cell::before { content: attr(data-label); display: block; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--text-light); }
-  .row .cell .input { height: 38px; padding: 0 5px; }
-  .row .cell strong { display: block; line-height: 38px; white-space: nowrap; }
-  .row .actual { display: grid; grid-template-columns: var(--box) 1fr; }
-  .row .actual::before { grid-column: 1; }
-  .row .actual .input { grid-area: 2 / 1; }
-  .row .actual .plus { grid-area: 2 / 2; width: 34px; height: 38px; }
-  .row.total .cell { line-height: 38px; padding-right: 0 !important; }
-  .row.total span.cell { padding-right: 5px !important; }
-  .table:not(.fixed) .row.total .actual { padding-right: 39px !important; }
+  .row .cell .input { height: 40px; padding: 0 8px; }
+  .row:not(.total) .cell strong { display: block; line-height: 24px; white-space: nowrap; }
+  .row:not(.total) .cell:nth-child(4)::before { line-height: 24px; }
+  .row .actual { display: grid; grid-template-columns: minmax(0, 1fr) 30px; gap: 2px; }
+  .row .actual::before { grid-column: 1 / -1; grid-row: 1; }
+  .row .actual .input { grid-column: 1; grid-row: 2; }
+  .table.fixed .row .actual { grid-template-columns: minmax(0, 1fr); }
+  .table.fixed .row .actual .input { grid-column: 1; }
+  .row .actual .plus {
+    grid-column: 2;
+    grid-row: 2;
+    width: 30px;
+    height: 40px;
+  }
+
+  .table .row.total { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-height: 0; padding: 10px 0; }
+  .row.total > :first-child { grid-column: 1 / -1; }
+  .row.total .cell { grid-row: 2; line-height: 24px; padding-right: 0 !important; }
+  .row.total .cell:nth-child(2) { grid-column: 1; }
+  .row.total .cell:nth-child(3) { grid-column: 2; }
+  .row.total .cell:nth-child(4) { grid-column: 3; }
   .row.total .actual { display: block; }
+  .row.total span.cell { padding-right: 0 !important; }
 
   .year-bars { min-width: 0; gap: 0; }
   .year-bars button { font-size: 13px; letter-spacing: -0.02em; }

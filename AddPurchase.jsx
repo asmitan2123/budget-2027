@@ -6,7 +6,7 @@ import { round } from './calculations.js';
 import MoneyInput from './MoneyInput.jsx';
 import Popup from './Popup.jsx';
 
-export default function AddPurchase({ data, month, update, onClose }) {
+export default function AddPurchase({ data, month, balance, update, onClose, onAdded }) {
   const [amount, setAmount] = useState(null);
   const [choice, setChoice] = useState(''); // for example "spend|abc123" (list|row id)
   const { spend, fixed } = data.months[month];
@@ -15,18 +15,27 @@ export default function AddPurchase({ data, month, update, onClose }) {
     event.preventDefault();
     if (!amount || !choice) return;
     const [list, id] = choice.split('|');
-    const name = data.months[month][list].find((row) => row.id === id).name || 'No name';
 
     // Add the amount to the "Actual" box of the chosen row.
     update((d) => {
       const row = d.months[month][list].find((r) => r.id === id);
       row.actual = round((row.actual || 0) + amount);
-    }, `Added ${money(amount)} to ${name}.`);
+    });
     onClose();
+    onAdded(round(balance - amount));
   }
 
   return (
-    <Popup title="What did you spend?" onClose={onClose}>
+    <Popup
+      title="What did you spend?"
+      onClose={onClose}
+      beforeTitle={(
+        <div className="purchase-balance">
+          <span>Account balance</span>
+          <strong>{money(balance)}</strong>
+        </div>
+      )}
+    >
       <p className="note">This is added to {monthName(month)}.</p>
       <form onSubmit={save}>
         <label>Amount
