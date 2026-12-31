@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { YEAR } from './config.js';
 import { calculateYear } from './calculations.js';
+import { money } from './format.js';
 import { loadData, saveData } from './storage.js';
 import MonthPage from './MonthPage.jsx';
 import YearPage from './YearPage.jsx';
@@ -26,6 +27,7 @@ export default function App() {
   const [offlineReady, setOfflineReady] = useState(false);
   const [undo, setUndo] = useState(null);            // { message, oldData }
   const [saveFailed, setSaveFailed] = useState(false);
+  const [balanceNotice, setBalanceNotice] = useState(null);
 
   // Work out every total again whenever the data changes.
   const year = useMemo(() => calculateYear(data), [data]);
@@ -39,6 +41,12 @@ export default function App() {
     const timer = setTimeout(() => setUndo(null), 8000);
     return () => clearTimeout(timer);
   }, [undo]);
+
+  useEffect(() => {
+    if (!balanceNotice) return;
+    const timer = setTimeout(() => setBalanceNotice(null), 4000);
+    return () => clearTimeout(timer);
+  }, [balanceNotice]);
 
   // Ask for a purchase again when you come back to the app after 5 minutes or more.
   useEffect(() => {
@@ -112,7 +120,16 @@ export default function App() {
         {offlineReady && <p className="note offline">Saved on this device. Works without internet.</p>}
       </main>
 
-      {popup === 'purchase' && <AddPurchase data={data} month={purchaseMonth} update={update} onClose={() => setPopup(null)} />}
+      {popup === 'purchase' && (
+        <AddPurchase
+          data={data}
+          month={purchaseMonth}
+          balance={year[purchaseMonth].bank}
+          update={update}
+          onClose={() => setPopup(null)}
+          onAdded={(balance) => setBalanceNotice({ balance, key: Date.now() })}
+        />
+      )}
       {popup === 'months' && <MonthPicker month={month} onPick={(m) => goTo('month', m)} onClose={() => setPopup(null)} />}
       {popup === 'backup' && <Backup data={data} update={update} onClose={() => setPopup(null)} />}
 
@@ -120,6 +137,12 @@ export default function App() {
         <div className="undo" role="status">
           {undo.message}
           <button className="link" onClick={() => { setData(undo.oldData); setUndo(null); }}>Undo</button>
+        </div>
+      )}
+      {balanceNotice && (
+        <div key={balanceNotice.key} className="balance-flash" role="status">
+          <span>Account balance</span>
+          <strong>{money(balanceNotice.balance)}</strong>
         </div>
       )}
     </>

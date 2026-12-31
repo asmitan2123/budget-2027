@@ -1,7 +1,7 @@
 // The white box used by every popup window.
 import { useEffect, useRef } from 'react';
 
-export default function Popup({ title, onClose, children }) {
+export default function Popup({ title, onClose, beforeTitle, children }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -17,6 +17,7 @@ export default function Popup({ title, onClose, children }) {
       onClick={(e) => { if (e.target === ref.current) onClose(); }} // click outside to close
     >
       <div className="popup">
+        {beforeTitle}
         <div className="title-row">
           <h2>{title}</h2>
           <button className="delete" onClick={onClose} aria-label="Close">×</button>
